@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plantão CE">
+<meta name="theme-color" content="#00476D">
+<title>Plantão · Complexo Esportivo PUC Minas</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2300476D'/%3E%3Ctext x='50' y='62' font-size='46' font-family='Georgia,serif' fill='%23F2A900' text-anchor='middle' font-weight='bold'%3EP%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --azul: #00476D;
+    --azul-escuro: #00324D;
+    --azul-claro: #E8F0F4;
+    --ambar: #F2A900;
+    --verde: #2E7D5B;
+    --amarelo: #C98A00;
+    --vermelho: #B0392F;
+    --papel: #FAF8F4;
+    --papel-borda: #DDD6C9;
+    --tinta: #232323;
+    --tinta-suave: #6B6B66;
+    --mono: 'SF Mono', 'Courier New', Courier, monospace;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0; padding:0; background:var(--papel); color:var(--tinta); font-family:var(--sans); height:100%; overscroll-behavior-y:none;}
+  body{padding-bottom: 86px;}
+
+  /* HEADER */
+  header{
+    background: linear-gradient(135deg, var(--azul) 0%, var(--azul-escuro) 100%);
+    color:#fff; padding: 18px 16px 14px; position: sticky; top:0; z-index:20;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  }
+  header .eyebrow{
+    font-family: var(--mono); font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+    color: var(--ambar); opacity:0.95; display:flex; justify-content:space-between; align-items:center;
+  }
+  header h1{
+    font-family: var(--serif); font-size:21px; margin:4px 0 0; font-weight:700; letter-spacing:0.2px;
+  }
+  header .sub{font-size:12.5px; color:#CFE1EA; margin-top:2px;}
+  .sync-status{font-family:var(--mono); font-size:10.5px; color:#CFE1EA; margin-top:5px; opacity:0.9;}
+  .hist-btn{
+    background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.35); color:#fff;
+    font-family:var(--mono); font-size:11px; padding:5px 10px; border-radius:20px; letter-spacing:0.5px;
+  }
+
+  main{padding: 14px 14px 10px; max-width:640px; margin:0 auto;}
+
+  /* SHIFT CARD */
+  .shift-card{
+    background:#fff; border:1px solid var(--papel-borda); border-radius:12px; padding:14px;
+    margin-bottom:14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .shift-card .label{font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:var(--tinta-suave); display:block; margin-bottom:4px;}
+  .row2{display:flex; gap:10px;}
+  .row2 > div{flex:1;}
+  .field{margin-bottom:10px;}
+  input, select, textarea{
+    width:100%; border:1.5px solid var(--papel-borda); border-radius:8px; padding:9px 10px;
+    font-size:15px; font-family:var(--sans); background:#fffefc; color:var(--tinta);
+  }
+  input:focus, select:focus, textarea:focus{outline:none; border-color:var(--azul);}
+  textarea{resize:vertical; min-height:52px;}
+
+  /* SECTION HEADER */
+  .section-title{
+    display:flex; justify-content:space-between; align-items:center; margin: 18px 0 10px;
+  }
+  .section-title h2{font-family:var(--serif); font-size:16px; margin:0; color:var(--azul-escuro);}
+  .count-badge{font-family:var(--mono); font-size:11px; background:var(--azul-claro); color:var(--azul-escuro); padding:2px 9px; border-radius:12px;}
+
+  .add-btn{
+    background: var(--azul); color:#fff; border:none; border-radius:10px; padding:12px;
+    font-size:15px; font-weight:600; width:100%; display:flex; align-items:center; justify-content:center; gap:6px;
+    box-shadow: 0 2px 6px rgba(0,71,109,0.25);
+  }
+  .add-btn:active{background:var(--azul-escuro);}
+
+  /* OCCURRENCE CARD - ficha style */
+  .occ{
+    background:#fff; border:1px solid var(--papel-borda); border-radius:10px; margin-bottom:10px;
+    display:flex; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.04);
+  }
+  .occ .tab{width:6px; flex-shrink:0;}
+  .occ.status-Resolvido .tab{background:var(--verde);}
+  .occ.status-Encaminhado .tab{background:var(--amarelo);}
+  .occ.status-Pendente .tab{background:var(--vermelho);}
+  .occ .body{padding:11px 12px; flex:1; min-width:0;}
+  .occ .top-row{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+  .occ .hora{font-family:var(--mono); font-size:12px; color:var(--tinta-suave); white-space:nowrap;}
+  .occ .cat{font-size:12px; font-weight:700; color:var(--azul-escuro); text-transform:uppercase; letter-spacing:0.3px;}
+  .occ .desc{font-size:14.5px; margin-top:4px; line-height:1.4;}
+  .occ .meta{font-size:12.5px; color:var(--tinta-suave); margin-top:5px; line-height:1.4;}
+  .occ .meta b{color:var(--tinta);}
+  .occ .status-pill{
+    font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.5px;
+    padding:2px 8px; border-radius:10px; display:inline-block; margin-top:6px;
+  }
+  .status-Resolvido .status-pill{background:#E4F3EC; color:var(--verde);}
+  .status-Encaminhado .status-pill{background:#FCF0D9; color:var(--amarelo);}
+  .status-Pendente .status-pill{background:#F8E4E1; color:var(--vermelho);}
+  .occ-actions{display:flex; gap:14px; margin-top:8px;}
+  .occ-actions button{background:none; border:none; font-size:12.5px; color:var(--azul); font-weight:600; padding:0;}
+  .occ-actions button.del{color:var(--vermelho);}
+
+  .empty-state{
+    text-align:center; padding: 30px 16px; color:var(--tinta-suave); font-size:13.5px;
+    border:1.5px dashed var(--papel-borda); border-radius:12px; font-family:var(--mono);
+  }
+
+  /* FOOTER BAR */
+  .footer-bar{
+    position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--papel-borda);
+    display:flex; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    z-index:20; box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+  }
+  .footer-bar button{
+    flex:1; border:none; border-radius:9px; padding:11px 4px; font-size:12.5px; font-weight:600;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  .btn-export{background:var(--azul-claro); color:var(--azul-escuro);}
+  .btn-finish{background:var(--azul); color:#fff;}
+  .footer-bar button span.ic{font-size:16px;}
+
+  /* MODAL */
+  .overlay{
+    position:fixed; inset:0; background:rgba(20,20,20,0.5); z-index:50; display:flex;
+    align-items:flex-end; justify-content:center;
+  }
+  .overlay.hidden{display:none;}
+  .modal{
+    background:var(--papel); width:100%; max-width:640px; border-radius:16px 16px 0 0;
+    padding:16px 16px calc(16px + env(safe-area-inset-bottom)); max-height:88vh; overflow-y:auto;
+  }
+  .modal h3{font-family:var(--serif); margin:0 0 12px; color:var(--azul-escuro); font-size:18px;}
+  .cat-grid{display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:10px;}
+  .cat-chip{
+    border:1.5px solid var(--papel-borda); border-radius:9px; padding:9px 8px; font-size:13px;
+    text-align:center; background:#fff; font-weight:600; color:var(--tinta);
+  }
+  .cat-chip.active{background:var(--azul); border-color:var(--azul); color:#fff;}
+  .status-grid{display:flex; gap:8px; margin-bottom:6px;}
+  .status-chip{flex:1; border:1.5px solid var(--papel-borda); border-radius:9px; padding:9px 4px; font-size:12.5px; font-weight:700; text-align:center; background:#fff;}
+  .status-chip.active.st-Resolvido{background:var(--verde); border-color:var(--verde); color:#fff;}
+  .status-chip.active.st-Encaminhado{background:var(--amarelo); border-color:var(--amarelo); color:#fff;}
+  .status-chip.active.st-Pendente{background:var(--vermelho); border-color:var(--vermelho); color:#fff;}
+  .modal-actions{display:flex; gap:10px; margin-top:14px;}
+  .modal-actions button{flex:1; border:none; border-radius:9px; padding:12px; font-size:15px; font-weight:600;}
+  .btn-cancel{background:#EFEAE0; color:var(--tinta-suave);}
+  .btn-save{background:var(--azul); color:#fff;}
+
+  /* HISTORY */
+  .hist-item{
+    background:#fff; border:1px solid var(--papel-borda); border-radius:10px; padding:12px; margin-bottom:8px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .hist-item .info b{display:block; font-size:14.5px;}
+  .hist-item .info span{font-size:12px; color:var(--tinta-suave); font-family:var(--mono);}
+  .hist-item .go{font-size:12.5px; color:var(--azul); font-weight:700;}
+
+  .report-view{background:#fff; border-radius:12px; border:1px solid var(--papel-borda); padding:16px;}
+  .report-view h2{font-family:var(--serif); color:var(--azul-escuro); font-size:17px; margin-top:0;}
+  #reportCapture{background:#fff;}
+  .toast{
+    position:fixed; bottom:96px; left:50%; transform:translateX(-50%); background:var(--azul-escuro);
+    color:#fff; padding:9px 18px; border-radius:20px; font-size:13px; z-index:80; opacity:0; transition:opacity .25s;
+  }
+  .toast.show{opacity:1;}
+
+  .print-btn{background:var(--azul-claro); color:var(--azul-escuro); border:none; border-radius:9px; padding:9px 14px; font-size:12.5px; font-weight:600;}
+
+  @media print {
+    body * { visibility: hidden; }
+    #reportCapture, #reportCapture * { visibility: visible; }
+    #reportView { display: block !important; }
+    #reportView main { padding:0; max-width:none; }
+    #reportCapture {
+      visibility: visible; position: absolute; left:0; top:0; width:100%;
+      border:none; box-shadow:none; padding:0;
+    }
+    header, .footer-bar, #mainView, #historyView, .hist-btn { display:none !important; }
+    @page { margin: 1.5cm; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">
+    <span id="turnoLabel">PLANTÃO DE SÁBADO</span>
+    <button class="hist-btn" onclick="openHistory()">Histórico</button>
+  </div>
+  <h1>Complexo Esportivo</h1>
+  <div class="sub">Registro de ocorrências · PUC Minas</div>
+  <div class="sync-status" id="syncStatus">🔄 Conectando…</div>
+</header>
+
+<main id="mainView">
+
+  <div class="shift-card">
+    <div class="row2">
+      <div class="field">
+        <span class="label">Data</span>
+        <input type="date" id="shiftDate">
+      </div>
+      <div class="field">
+        <span class="label">Gestor de plantão</span>
+        <select id="shiftGestor">
+          <option value="">Selecionar…</option>
+          <option>João Vieira</option>
+          <option>Vanessa Santos</option>
+          <option>Antônio de Pádua</option>
+          <option>Helder Bastos</option>
+          <option>Mariana Chalfum</option>
+          <option>Eduardo</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <span class="label">Início</span>
+        <input type="time" id="shiftInicio" value="08:00">
+      </div>
+      <div class="field">
+        <span class="label">Término (previsto)</span>
+        <input type="time" id="shiftFim" value="17:00">
+      </div>
+    </div>
+  </div>
+
+  <button class="add-btn" onclick="openModal()">+ Registrar ocorrência</button>
+
+  <div class="section-title">
+    <h2>Ocorrências do dia</h2>
+    <span class="count-badge" id="countBadge">0</span>
+  </div>
+
+  <div id="occList"></div>
+
+  <div class="section-title">
+    <h2>Observações gerais</h2>
+  </div>
+  <div class="shift-card">
+    <textarea id="obsGerais" placeholder="Ex: espaços ociosos, atléticas ausentes, observações de estrutura, recomendações para o próximo plantão…" oninput="onObsInput()"></textarea>
+  </div>
+
+</main>
+
+<div id="historyView" class="hidden" style="display:none;">
+  <main>
+    <div class="section-title">
+      <h2>Plantões anteriores</h2>
+      <button class="hist-btn" style="background:var(--azul); border-color:var(--azul);" onclick="closeHistory()">Voltar</button>
+    </div>
+    <div id="histList"></div>
+  </main>
+</div>
+
+<div id="reportView" class="hidden" style="display:none;">
+  <main>
+    <div class="section-title">
+      <h2 id="reportTitle">Relatório</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="print-btn" onclick="printHistoryReport()">🖨️ Exportar PDF</button>
+        <button class="hist-btn" style="background:var(--azul); border-color:var(--azul);" onclick="closeReport()">Voltar</button>
+      </div>
+    </div>
+    <div class="report-view" id="reportCapture"></div>
+  </main>
+</div>
+
+<div class="footer-bar" id="footerBar">
+  <button class="btn-export" onclick="exportPDF()"><span class="ic">🖨️</span>Exportar PDF</button>
+  <button class="btn-finish" onclick="finishShift()"><span class="ic">✅</span>Finalizar plantão</button>
+</div>
+
+<!-- MODAL: nova/editar ocorrência -->
+<div class="overlay hidden" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">Nova ocorrência</h3>
+    <input type="hidden" id="occId">
+
+    <span class="label" style="font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:var(--tinta-suave);">Categoria</span>
+    <div class="cat-grid" id="catGrid"></div>
+
+    <div class="field">
+      <span class="label">Horário</span>
+      <input type="time" id="occHora">
+    </div>
+    <div class="field">
+      <span class="label">O que aconteceu</span>
+      <textarea id="occDesc" placeholder="Descreva a ocorrência…"></textarea>
+    </div>
+    <div class="field">
+      <span class="label">Ação tomada / decisão</span>
+      <textarea id="occAcao" placeholder="O que foi feito ou decidido…"></textarea>
+    </div>
+    <div class="field">
+      <span class="label">Envolvidos (opcional)</span>
+      <input type="text" id="occEnvolvidos" placeholder="Ex: aluno de Engenharia, portaria, professor X…">
+    </div>
+
+    <span class="label" style="font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:var(--tinta-suave);">Status</span>
+    <div class="status-grid" id="statusGrid"></div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveOccurrence()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script>
+/* ============================================================
+   CONFIGURAÇÃO DA NUVEM (Firebase)
+   Cole aqui os dados do SEU projeto Firebase — em "Configurações
+   do projeto" > "Geral" > "Seus apps" > ícone Web (</>) > SDK.
+   Enquanto os valores abaixo forem "COLE_AQUI", o app funciona
+   normalmente, mas SÓ localmente (cada celular guarda seus
+   próprios dados, sem sincronizar com os outros gestores).
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyD5bXzmc7I7FClm3mKjmlYGSrAiRGnPC3Y",
+  authDomain: "relatoriopuc.firebaseapp.com",
+  projectId: "relatoriopuc",
+  storageBucket: "relatoriopuc.firebasestorage.app",
+  messagingSenderId: "210166832068",
+  appId: "1:210166832068:web:d03e21b12cdf49d442e291"
+};
+
+const CLOUD_MODE = !!(firebaseConfig.apiKey && firebaseConfig.apiKey !== "COLE_AQUI");
+let db = null;
+if(CLOUD_MODE){
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+}
+
+function setSyncStatus(state){
+  const el = document.getElementById('syncStatus');
+  if(!el) return;
+  if(!CLOUD_MODE){ el.textContent = '💾 Modo local — não sincroniza entre celulares'; return; }
+  if(state === 'loading') el.textContent = '🔄 Conectando à nuvem…';
+  else if(state === true) el.textContent = '☁️ Sincronizado com todos os gestores';
+  else el.textContent = '📴 Sem conexão — tentando novamente…';
+}
+
+const CATEGORIAS = ["Portaria / Acesso","Saúde / Lesão","Eventos / Infraestrutura","Atléticas / Espaços","Manutenção","Outros"];
+const STATUSES = ["Pendente","Encaminhado","Resolvido"];
+
+let current = null;
+let editingCat = CATEGORIAS[0];
+let editingStatus = "Pendente";
+let lastRenderedShiftId = null;
+let historyCache = [];
+let obsDebounce = null;
+
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+
+function blankShift(){
+  return { id: Date.now(), date: todayISO(), gestor:"", horaInicio:"08:00", horaFim:"17:00", observacoes:"", occurrences: [] };
+}
+
+function onCurrentData(data){
+  current = data;
+  renderOccList();
+  if(current.id !== lastRenderedShiftId){
+    renderShiftForm();
+    lastRenderedShiftId = current.id;
+  }
+  setSyncStatus(true);
+}
+
+function loadCurrent(){
+  if(CLOUD_MODE){
+    setSyncStatus('loading');
+    db.collection('plantao').doc('current').onSnapshot(doc=>{
+      if(doc.exists){
+        onCurrentData(doc.data());
+      } else {
+        db.collection('plantao').doc('current').set(blankShift());
+      }
+    }, err=>{
+      console.error(err);
+      setSyncStatus(false);
+    });
+  } else {
+    const raw = localStorage.getItem('plantao_current');
+    current = raw ? JSON.parse(raw) : blankShift();
+    lastRenderedShiftId = current.id;
+    renderShiftForm();
+    renderOccList();
+    setSyncStatus();
+  }
+}
+
+function persistCurrent(){
+  if(CLOUD_MODE){
+    db.collection('plantao').doc('current').set(current).catch(err=>{
+      console.error(err);
+      showToast('Não foi possível salvar na nuvem. Verifique a internet.');
+    });
+  } else {
+    localStorage.setItem('plantao_current', JSON.stringify(current));
+  }
+}
+
+function saveCurrent(){
+  current.date = document.getElementById('shiftDate').value || current.date;
+  current.gestor = document.getElementById('shiftGestor').value;
+  current.horaInicio = document.getElementById('shiftInicio').value;
+  current.horaFim = document.getElementById('shiftFim').value;
+  current.observacoes = document.getElementById('obsGerais').value;
+  persistCurrent();
+}
+
+function onObsInput(){
+  clearTimeout(obsDebounce);
+  obsDebounce = setTimeout(saveCurrent, 600);
+}
+
+function renderShiftForm(){
+  document.getElementById('shiftDate').value = current.date;
+  document.getElementById('shiftGestor').value = current.gestor;
+  document.getElementById('shiftInicio').value = current.horaInicio;
+  document.getElementById('shiftFim').value = current.horaFim;
+  document.getElementById('obsGerais').value = current.observacoes || "";
+}
+
+function renderOccList(){
+  const list = document.getElementById('occList');
+  const sorted = [...current.occurrences].sort((a,b)=> a.hora.localeCompare(b.hora));
+  document.getElementById('countBadge').textContent = current.occurrences.length;
+  if(sorted.length === 0){
+    list.innerHTML = '<div class="empty-state">Nenhuma ocorrência registrada ainda.<br>Toque em "Registrar ocorrência" ao surgir algo.</div>';
+    return;
+  }
+  list.innerHTML = sorted.map(o => `
+    <div class="occ status-${o.status}">
+      <div class="tab"></div>
+      <div class="body">
+        <div class="top-row">
+          <span class="cat">${o.categoria}</span>
+          <span class="hora">${o.hora}</span>
+        </div>
+        <div class="desc">${escapeHtml(o.descricao)}</div>
+        ${o.acao ? `<div class="meta"><b>Ação:</b> ${escapeHtml(o.acao)}</div>` : ''}
+        ${o.envolvidos ? `<div class="meta"><b>Envolvidos:</b> ${escapeHtml(o.envolvidos)}</div>` : ''}
+        <span class="status-pill">${o.status}</span>
+        <div class="occ-actions">
+          <button onclick="editOccurrence(${o.id})">Editar</button>
+          <button class="del" onclick="deleteOccurrence(${o.id})">Excluir</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str || "";
+  return d.innerHTML;
+}
+
+function nowHHMM(){
+  const d = new Date();
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+
+function renderCatGrid(){
+  document.getElementById('catGrid').innerHTML = CATEGORIAS.map(c =>
+    `<div class="cat-chip ${c===editingCat?'active':''}" onclick="pickCat('${c.replace(/'/g,"\\'")}')">${c}</div>`
+  ).join('');
+}
+function renderStatusGrid(){
+  document.getElementById('statusGrid').innerHTML = STATUSES.map(s =>
+    `<div class="status-chip st-${s} ${s===editingStatus?'active':''}" onclick="pickStatus('${s}')">${s}</div>`
+  ).join('');
+}
+function pickCat(c){ editingCat = c; renderCatGrid(); }
+function pickStatus(s){ editingStatus = s; renderStatusGrid(); }
+
+function openModal(){
+  document.getElementById('modalTitle').textContent = "Nova ocorrência";
+  document.getElementById('occId').value = "";
+  document.getElementById('occHora').value = nowHHMM();
+  document.getElementById('occDesc').value = "";
+  document.getElementById('occAcao').value = "";
+  document.getElementById('occEnvolvidos').value = "";
+  editingCat = CATEGORIAS[0];
+  editingStatus = "Pendente";
+  renderCatGrid(); renderStatusGrid();
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+function closeModal(){ document.getElementById('modalOverlay').classList.add('hidden'); }
+
+function editOccurrence(id){
+  const o = current.occurrences.find(x=>x.id===id);
+  if(!o) return;
+  document.getElementById('modalTitle').textContent = "Editar ocorrência";
+  document.getElementById('occId').value = o.id;
+  document.getElementById('occHora').value = o.hora;
+  document.getElementById('occDesc').value = o.descricao;
+  document.getElementById('occAcao').value = o.acao;
+  document.getElementById('occEnvolvidos').value = o.envolvidos;
+  editingCat = o.categoria;
+  editingStatus = o.status;
+  renderCatGrid(); renderStatusGrid();
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+
+function deleteOccurrence(id){
+  if(!confirm('Excluir esta ocorrência?')) return;
+  current.occurrences = current.occurrences.filter(x=>x.id!==id);
+  saveCurrent(); renderOccList();
+}
+
+function saveOccurrence(){
+  const desc = document.getElementById('occDesc').value.trim();
+  if(!desc){ alert('Descreva o que aconteceu.'); return; }
+  const idVal = document.getElementById('occId').value;
+  const data = {
+    id: idVal ? Number(idVal) : Date.now(),
+    hora: document.getElementById('occHora').value || nowHHMM(),
+    categoria: editingCat,
+    descricao: desc,
+    acao: document.getElementById('occAcao').value.trim(),
+    envolvidos: document.getElementById('occEnvolvidos').value.trim(),
+    status: editingStatus
+  };
+  if(idVal){
+    const idx = current.occurrences.findIndex(x=>x.id===Number(idVal));
+    current.occurrences[idx] = data;
+  } else {
+    current.occurrences.push(data);
+  }
+  saveCurrent();
+  renderOccList();
+  closeModal();
+}
+
+function buildReportHtml(shift){
+  const total = shift.occurrences.length;
+  const counts = {Resolvido:0, Encaminhado:0, Pendente:0};
+  shift.occurrences.forEach(o=>counts[o.status]++);
+  const sorted = [...shift.occurrences].sort((a,b)=>a.hora.localeCompare(b.hora));
+  const dataFmt = shift.date ? shift.date.split('-').reverse().join('/') : '—';
+  let html = `<div style="font-family:Georgia,serif; color:#00324D; font-size:17px; font-weight:700; margin-bottom:2px;">Relatório de Plantão</div>
+  <div style="font-family:'SF Mono',monospace; font-size:11px; color:#6B6B66; text-transform:uppercase; letter-spacing:1px; margin-bottom:12px;">Complexo Esportivo · PUC Minas</div>
+  <div style="font-size:14px; margin-bottom:3px;"><b>Data:</b> ${dataFmt}</div>
+  <div style="font-size:14px; margin-bottom:3px;"><b>Gestor:</b> ${shift.gestor||'—'}</div>
+  <div style="font-size:14px; margin-bottom:14px;"><b>Horário:</b> ${shift.horaInicio||'—'} às ${shift.horaFim||'—'}</div>
+  <div style="border-top:1px solid #DDD6C9; padding-top:10px; margin-bottom:6px; font-family:'SF Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#6B6B66;">Ocorrências (${total})</div>`;
+  if(total===0){
+    html += `<div style="color:#6B6B66; font-size:13.5px;">Nenhuma ocorrência registrada.</div>`;
+  } else {
+    sorted.forEach((o,i)=>{
+      const color = o.status==='Resolvido' ? '#2E7D5B' : o.status==='Encaminhado' ? '#C98A00' : '#B0392F';
+      html += `<div style="display:flex; margin-bottom:10px; border-bottom:1px solid #F0ECE3; padding-bottom:8px;">
+        <div style="width:5px; background:${color}; border-radius:3px; margin-right:10px; flex-shrink:0;"></div>
+        <div>
+          <div style="font-size:13px;"><span style="font-family:'SF Mono',monospace; color:#6B6B66;">${o.hora}</span> &nbsp; <b style="color:#00324D;">${o.categoria}</b> &nbsp; <span style="color:${color}; font-weight:700; font-size:11px; text-transform:uppercase;">${o.status}</span></div>
+          <div style="font-size:14px; margin-top:3px;">${escapeHtml(o.descricao)}</div>
+          ${o.acao ? `<div style="font-size:12.5px; color:#6B6B66; margin-top:3px;"><b>Ação:</b> ${escapeHtml(o.acao)}</div>` : ''}
+          ${o.envolvidos ? `<div style="font-size:12.5px; color:#6B6B66; margin-top:2px;"><b>Envolvidos:</b> ${escapeHtml(o.envolvidos)}</div>` : ''}
+        </div>
+      </div>`;
+    });
+  }
+  html += `<div style="margin-top:10px; font-size:13px; color:#232323;"><b>Resumo:</b> ${counts.Resolvido} resolvida(s) · ${counts.Encaminhado} encaminhada(s) · ${counts.Pendente} pendente(s)</div>`;
+  if(shift.observacoes && shift.observacoes.trim()){
+    html += `<div style="margin-top:12px; border-top:1px solid #DDD6C9; padding-top:8px;">
+      <div style="font-family:'SF Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#6B6B66; margin-bottom:4px;">Observações gerais</div>
+      <div style="font-size:13.5px; white-space:pre-wrap;">${escapeHtml(shift.observacoes)}</div>
+    </div>`;
+  }
+  return html;
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+function exportPDF(){
+  saveCurrent();
+  document.getElementById('reportCapture').innerHTML = buildReportHtml(current);
+  document.title = 'Plantao_' + (current.date || todayISO());
+  setTimeout(()=>window.print(), 50);
+}
+
+function printHistoryReport(){
+  if(!viewingHistoryShift) return;
+  document.title = 'Plantao_' + (viewingHistoryShift.date || todayISO());
+  setTimeout(()=>window.print(), 50);
+}
+
+function finishShift(){
+  saveCurrent();
+  if(current.occurrences.length===0 && !confirm('Nenhuma ocorrência foi registrada. Finalizar o plantão mesmo assim?')) return;
+  if(CLOUD_MODE){
+    const finished = JSON.parse(JSON.stringify(current));
+    db.collection('plantao_historico').doc(String(finished.id)).set(finished)
+      .then(()=> db.collection('plantao').doc('current').set(blankShift()))
+      .then(()=> showToast('Plantão salvo no histórico!'))
+      .catch(err=>{
+        console.error(err);
+        showToast('Erro ao salvar na nuvem. Tente novamente.');
+      });
+  } else {
+    const history = JSON.parse(localStorage.getItem('plantao_history') || '[]');
+    history.unshift(current);
+    localStorage.setItem('plantao_history', JSON.stringify(history));
+    current = blankShift();
+    lastRenderedShiftId = current.id;
+    localStorage.setItem('plantao_current', JSON.stringify(current));
+    renderShiftForm();
+    renderOccList();
+    showToast('Plantão salvo no histórico!');
+  }
+}
+
+function openHistory(){
+  document.getElementById('mainView').style.display = 'none';
+  document.getElementById('footerBar').style.display = 'none';
+  document.getElementById('historyView').style.display = 'block';
+  const list = document.getElementById('histList');
+  list.innerHTML = '<div class="empty-state">Carregando…</div>';
+  if(CLOUD_MODE){
+    db.collection('plantao_historico').orderBy('id','desc').get().then(snap=>{
+      historyCache = snap.docs.map(d=>d.data());
+      renderHistoryList();
+    }).catch(err=>{
+      console.error(err);
+      list.innerHTML = '<div class="empty-state">Erro ao carregar o histórico. Verifique a conexão.</div>';
+    });
+  } else {
+    historyCache = JSON.parse(localStorage.getItem('plantao_history') || '[]');
+    renderHistoryList();
+  }
+}
+
+function renderHistoryList(){
+  const list = document.getElementById('histList');
+  if(historyCache.length===0){
+    list.innerHTML = '<div class="empty-state">Nenhum plantão finalizado ainda.</div>';
+    return;
+  }
+  list.innerHTML = historyCache.map((s,i) => {
+    const dataFmt = s.date ? s.date.split('-').reverse().join('/') : '—';
+    return `<div class="hist-item">
+      <div class="info"><b>${dataFmt} — ${s.gestor||'sem gestor'}</b><span>${s.occurrences.length} ocorrência(s)</span></div>
+      <button class="go" onclick="viewHistoryReport(${i})">Ver relatório ›</button>
+    </div>`;
+  }).join('');
+}
+
+function closeHistory(){
+  document.getElementById('historyView').style.display = 'none';
+  document.getElementById('mainView').style.display = 'block';
+  document.getElementById('footerBar').style.display = 'flex';
+}
+
+let viewingHistoryShift = null;
+function viewHistoryReport(i){
+  viewingHistoryShift = historyCache[i];
+  document.getElementById('reportCapture').innerHTML = buildReportHtml(viewingHistoryShift);
+  document.getElementById('historyView').style.display = 'none';
+  document.getElementById('reportView').style.display = 'block';
+}
+function closeReport(){
+  document.getElementById('reportView').style.display = 'none';
+  document.getElementById('historyView').style.display = 'block';
+}
+
+// init
+loadCurrent();
+document.getElementById('shiftDate').addEventListener('change', saveCurrent);
+document.getElementById('shiftGestor').addEventListener('change', saveCurrent);
+document.getElementById('shiftInicio').addEventListener('change', saveCurrent);
+document.getElementById('shiftFim').addEventListener('change', saveCurrent);
+</script>
+</body>
+</html>
